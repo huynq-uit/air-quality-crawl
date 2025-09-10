@@ -1,0 +1,36 @@
+name: Air Quality Crawl
+
+on:
+  schedule:
+    # Chạy mỗi giờ (00 phút của mỗi giờ)
+    - cron: "0 * * * *"
+  workflow_dispatch: # Cho phép chạy thủ công từ GitHub Actions tab
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run crawler
+        env:
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          OWM_KEY: ${{ secrets.OWM_KEY }}
+          AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
+        run: python src/main.py
